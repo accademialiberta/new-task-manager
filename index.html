@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow - Task Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="logo">
+          <div class="logo-mark">✓</div>
+          <div class="logo-text">
+            <span class="logo-title">TaskFlow</span>
+            <span class="logo-subtitle">Organizza la tua giornata</span>
+          </div>
+        </div>
+
+        <button class="primary-btn" id="addQuickTaskBtn">
+          <span class="btn-icon">＋</span>
+          Aggiungi task veloce
+        </button>
+
+        <nav class="nav">
+          <button class="nav-item active" data-filter="all">
+            <span class="nav-dot nav-dot-all"></span>
+            Tutti i task
+            <span class="nav-count" id="countAll">0</span>
+          </button>
+          <button class="nav-item" data-filter="today">
+            <span class="nav-dot nav-dot-today"></span>
+            Oggi
+            <span class="nav-count" id="countToday">0</span>
+          </button>
+          <button class="nav-item" data-filter="upcoming">
+            <span class="nav-dot nav-dot-upcoming"></span>
+            Prossimi giorni
+            <span class="nav-count" id="countUpcoming">0</span>
+          </button>
+          <button class="nav-item" data-filter="done">
+            <span class="nav-dot nav-dot-done"></span>
+            Completati
+            <span class="nav-count" id="countDone">0</span>
+          </button>
+        </nav>
+
+        <section class="section">
+          <div class="section-header">
+            <h3>Liste</h3>
+            <button class="icon-btn" id="addListBtn" title="Nuova lista">
+              +
+            </button>
+          </div>
+          <div class="chip-group" id="listChips"></div>
+        </section>
+
+        <section class="section section-footer">
+          <button class="ghost-btn" id="toggleThemeBtn">
+            <span class="ghost-icon">🌙</span>
+            Tema scuro/chiaro
+          </button>
+          <p class="hint">
+            Doppio click su un task per modificarlo. Trascina per riordinare.
+          </p>
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="main-header">
+          <div>
+            <h1 id="viewTitle">Tutti i task</h1>
+            <p class="main-subtitle" id="viewSubtitle">
+              Gestisci le attività per oggi e per i prossimi giorni.
+            </p>
+          </div>
+          <div class="header-actions">
+            <div id="userArea"></div>
+            <button class="secondary-btn" id="clearDoneBtn">
+              Pulisci completati
+            </button>
+            <button class="primary-btn" id="addTaskBtn">
+              <span class="btn-icon">＋</span>
+              Nuovo task
+            </button>
+          </div>
+        </header>
+
+        <section class="quick-add">
+          <input
+            type="text"
+            id="quickTaskInput"
+            placeholder="Scrivi velocemente un task e premi Invio..."
+          />
+        </section>
+
+        <section class="board">
+          <div class="column">
+            <div class="column-header">
+              <h2>Da fare</h2>
+              <span class="pill pill-danger" id="countTodoColumn">0</span>
+            </div>
+            <div class="column-body" id="todoColumn"></div>
+          </div>
+
+          <div class="column">
+            <div class="column-header">
+              <h2>In corso</h2>
+              <span class="pill pill-warning" id="countDoingColumn">0</span>
+            </div>
+            <div class="column-body" id="doingColumn"></div>
+          </div>
+
+          <div class="column">
+            <div class="column-header">
+              <h2>Completati</h2>
+              <span class="pill pill-success" id="countDoneColumn">0</span>
+            </div>
+            <div class="column-body" id="doneColumn"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop hidden" id="taskModalBackdrop">
+      <div class="modal">
+        <header class="modal-header">
+          <h2 id="modalTitle">Nuovo task</h2>
+          <button class="icon-btn" id="closeModalBtn">✕</button>
+        </header>
+
+        <form id="taskForm" class="modal-body">
+          <label class="field">
+            <span class="field-label">Titolo</span>
+            <input
+              type="text"
+              id="taskTitleInput"
+              placeholder="Es. Preparare presentazione"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Descrizione</span>
+            <textarea
+              id="taskDescriptionInput"
+              placeholder="Dettagli, note, link..."
+              rows="3"
+            ></textarea>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span class="field-label">Scadenza</span>
+              <input type="date" id="taskDueDateInput" />
+            </label>
+
+            <label class="field">
+              <span class="field-label">Priorità</span>
+              <select id="taskPriorityInput">
+                <option value="low">Bassa</option>
+                <option value="medium" selected>Media</option>
+                <option value="high">Alta</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="field-label">Lista</span>
+            <select id="taskListInput"></select>
+          </label>
+
+          <div class="modal-footer">
+            <button type="button" class="ghost-btn" id="cancelModalBtn">
+              Annulla
+            </button>
+            <button type="submit" class="primary-btn" id="saveTaskBtn">
+              Salva task
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <template id="taskCardTemplate">
+      <article class="task-card" draggable="true">
+        <div class="task-main">
+          <label class="checkbox">
+            <input type="checkbox" class="task-done" />
+            <span class="checkbox-custom"></span>
+          </label>
+          <div class="task-content">
+            <div class="task-title-row">
+              <h3 class="task-title"></h3>
+              <span class="badge"></span>
+            </div>
+            <p class="task-desc"></p>
+            <div class="task-meta">
+              <span class="meta-item meta-date"></span>
+              <span class="meta-item meta-list"></span>
+            </div>
+          </div>
+        </div>
+        <div class="task-actions">
+          <button class="icon-btn icon-small btn-edit" title="Modifica">✎</button>
+          <button class="icon-btn icon-small btn-delete" title="Elimina">🗑</button>
+        </div>
+      </article>
+    </template>
+
+    <div class="modal-backdrop hidden" id="authModalBackdrop">
+      <div class="modal">
+        <header class="modal-header">
+          <h2 id="authModalTitle">Accedi</h2>
+          <button class="icon-btn" id="closeAuthModalBtn">✕</button>
+        </header>
+        <form id="authForm" class="modal-body">
+          <label class="field">
+            <span class="field-label">Email</span>
+            <input type="email" id="authEmail" required />
+          </label>
+          <label class="field" id="authNameField" style="display: none">
+            <span class="field-label">Nome</span>
+            <input type="text" id="authName" />
+          </label>
+          <label class="field">
+            <span class="field-label">Password</span>
+            <input type="password" id="authPassword" required />
+          </label>
+          <div class="modal-footer">
+            <button type="button" class="ghost-btn" id="switchAuthModeBtn">
+              Non hai un account? Registrati
+            </button>
+            <button type="submit" class="primary-btn" id="authSubmitBtn">
+              Accedi
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
+
